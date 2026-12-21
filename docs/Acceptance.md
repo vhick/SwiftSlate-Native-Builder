@@ -15,6 +15,17 @@ Use a short writable test folder and a normal Windows 10 or 11 x64 account. Keep
 
 A real cross-version upgrade requires two different application builds. An automated update using the same profile schema can verify file replacement and backup handling but cannot prove compatibility with a new schema.
 
+## Verify login startup on a disposable Windows account
+
+1. Exit other copies. Temporarily use just one login method. Press **Win + R**, enter **shell:startup** and note the existing entries. Open the manager and select **8**. Opening this menu alone must not change the folder.
+2. Select **1** and type **ENABLE**. In the new **SwiftSlate Portable.lnk** Properties, check the exact SwiftSlate.exe target, blank extra arguments and the correct **Start in** folder. No manager window should open at login.
+3. Sign out and back in. Verify one tray instance. If UWF is enabled, also restart and recheck. If the link disappears, use your normal UWF maintenance process or keep the original AutoHotkey startup method. Do not enable both.
+4. Close SwiftSlate. Move the entire portable directory, including Data, to another writable path. Run **8 → 3 → REPAIR** if the status is **Moved**. Check the target and the disabled backup in Recovery. If Windows changed the shortcut itself, inspect the actual target before taking manual action.
+5. Try **8 → 2 → DISABLE**. The managed shortcut should disappear while unrelated files remain. Re-enable, then apply a verified upgrade. The shortcut must still point at the same EXE. Finally test option **7** on this disposable copy. Confirm that the shortcut is removed and the checkpoint still contains the profile and disabled shortcut backup.
+6. To test a manual-name collision, place your own harmless shortcut under the same name in the disposable account. The manager must refuse to claim it. Remove only your test entry when finished.
+
+If a power loss occurs during removal or repair, inspect the dated backup **SwiftSlate Portable.lnk.disabled** in Recovery. Keep it outside Startup. Re-enable from a verified current copy if the shortcut is missing. Never blindly restore a shortcut with a stale or unknown target. Use the manager's **--startup-status** argument for a read-only report.
+
 ## Troubleshooting
 
 | Symptom or check | Next step |

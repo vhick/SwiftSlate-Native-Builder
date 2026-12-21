@@ -102,7 +102,7 @@ def resources(build,info,source,tag):
     (build/"app.ico").write_bytes(render(source))
     shutil.copyfile(ROOT/"native/entry.c",build/"entry.c")
     (build/"runtime.h").write_text('#define PY_DLL L"\\\\'+tag+'.dll"\n',encoding="ascii")
-    manager="\n".join((ROOT/"native"/s).read_text(encoding="utf-8") for s in ("maintenance.py","menu.py"))
+    manager="\n".join((ROOT/"native"/s).read_text(encoding="utf-8") for s in ("maintenance.py","startup.py","startup_menu.py","menu.py"))
     for base,program in [("SwiftSlate",source),("SwiftSlateManager",manager)]:
         compile(program,base,"exec")
         need("\x00" not in program,"EMBEDDED_NUL")
@@ -158,9 +158,9 @@ def check_exes(root):
              "MISSING_EMBEDDED_COMPONENT: "+name)
         if sub==2:
             need(b"def load_config(" in binary and b"def _storage(" in binary and
-                 b"def _start_update_checker(" not in binary,"APPLICATION_RESOURCE")
+                 b"def _start_update_checker(" not in binary and b"class LoginShortcut" not in binary,"APPLICATION_RESOURCE")
         else:
-            need(b"def switch(" in binary and b"def menu(" in binary,"MANAGER_RESOURCE")
+            need(b"def switch(" in binary and b"def menu(" in binary and b"class LoginShortcut" in binary and b"def login_menu(" in binary,"MANAGER_RESOURCE")
 
 def record(root,info):
     jsonfile(root/"Build.json",info)

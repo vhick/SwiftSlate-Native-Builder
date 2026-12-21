@@ -85,7 +85,7 @@ def build():
     candidate=WORK/"candidate.zip"
     checks=smoke(candidate,package(root,candidate),WORK)
     info["passed_on_windows"]=checks
-    info["manual_checks"]=["provider calls","tray appearance","browser under local policies","legacy shortcut removal","cross-version profile"]
+    info["manual_checks"]=["provider calls","tray appearance","browser under local policies","legacy shortcut removal","Windows login and UWF persistence","cross-version profile"]
     record(root,info)
     name="SwiftSlate-"+info["identity"].removeprefix("portable-")+"-x64.zip"
     final=WORK/name

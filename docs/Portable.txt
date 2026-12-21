@@ -8,6 +8,16 @@ The manager is optional. It does not start SwiftSlate. Use the manager to
 verify files, request a clean exit, back up, remove the verified original
 login shortcut, apply an update from your builder repository or uninstall.
 
+Optional Windows startup in SwiftSlateManager.exe
+8 then 1 then ENABLE registers SwiftSlate.exe directly for this user.
+8 then 2 then DISABLE backs up and removes the managed shortcut.
+8 then 3 then REPAIR fixes a moved folder when the old target is missing.
+8 then 4 refreshes status. Option 7 also removes this copy's verified link.
+If importing an original profile, do that before enabling startup.
+Use only one method. Avoid duplicate AutoHotkey launches and manual links.
+Keep Data/SwiftSlateStartup.id when moving the app. Test after restarting,
+especially on a PC with Unified Write Filter enabled.
+
 Keep the entire folder together. Data is created next to the EXE.
 API keys in Data and Recovery are plain text. Protect these folders.
 Trust only commands you have reviewed. Shell commands run as your user.

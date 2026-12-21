@@ -191,7 +191,7 @@ def prepare(root, archive=None, expected=None):
             "next":sha(folder/"Next"/"Files.json") if archive else None}),encoding="utf-8")
     return folder
 
-def switch(root,folder,move=os.rename):
+def switch(root,folder,move=os.rename,*,startup=None):
     """Executed from the verified copy, after the original console exits."""
     require(folder.parent==root/"Recovery" and re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{8}",folder.name),
             "Unexpected checkpoint location")
@@ -217,21 +217,28 @@ def switch(root,folder,move=os.rename):
             require(not dst.exists() and not dst.is_symlink(), "Destination exists")
             move(src,dst)
             moved.append((dst,src))
-        try:
-            for name in FIXED:
-                step(root/name,retired/name)
-            if update:
-                for name in reversed(FIXED):
-                    step(stage/name,root/name)
-                verify(root)
-            require(inventory(root/"Data")==before,"Unexpected Data change")
-            require(verify(retired)==old,"Retired copy failed verification")
-            (folder/"operation.json").rename(folder/"completed.json")
-        except BaseException:
-            for src,dst in reversed(moved):
-                if not dst.exists() and not dst.is_symlink():
-                    os.rename(src,dst)
-            raise
+        guard = contextlib.nullcontext()
+        if startup is not None:
+            item, state = startup
+            require(not update and root == item.root, "Wrong startup transaction")
+            guard = item.detached(state, folder)
+        # Back up the verified shortcut before removal. A failed file move restores it.
+        with guard:
+            try:
+                for name in FIXED:
+                    step(root/name,retired/name)
+                if update:
+                    for name in reversed(FIXED):
+                        step(stage/name,root/name)
+                    verify(root)
+                require(inventory(root/"Data")==before,"Unexpected Data change")
+                require(verify(retired)==old,"Retired copy failed verification")
+                (folder/"operation.json").rename(folder/"completed.json")
+            except BaseException:
+                for src,dst in reversed(moved):
+                    if not dst.exists() and not dst.is_symlink():
+                        os.rename(src,dst)
+                raise
         # Remove only redundant, byte-identical package files. The full checkpoint stays usable.
         for key,val in read_json(folder/"Files.json").items():
             if val is not None and (retired/key).is_file() and sha(retired/key)==val:

@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from builder.adapter import need
 from builder.package import jsonfile, run
+from native.startup import LoginShortcut, ShellLinks, startup_folder, PORTABLE_LINK, LEGACY_LINK
 from native.maintenance import (extract, verify, read_json, sha, prepare, switch, inventory,
                                 exclusive, payload)
 
@@ -20,9 +21,9 @@ def child_env():
 
 def host_state():
     profile=Path(os.environ["USERPROFILE"])
-    appdata=Path(os.environ["APPDATA"])
+    startup=startup_folder()
     candidates=[profile/".swiftslate",
-                appdata/"Microsoft/Windows/Start Menu/Programs/Startup/SwiftSlate Desktop.lnk"]
+                startup/LEGACY_LINK, startup/PORTABLE_LINK]
     for name in ("APPDATA","LOCALAPPDATA","PROGRAMDATA","TEMP"):
         for folder in ("SwiftSlate","SwiftSlate Desktop",".swiftslate"):
             candidates.append(Path(os.environ[name])/folder)
@@ -83,6 +84,7 @@ def check(root,cwd,info,prefix):
          result["isolated"] and result["runtime"]==info["python"] and result["version"]==info["version"],
          "PORTABLE_CHECK_FAILED: "+str(result))
     run([str(root/"SwiftSlateManager.exe"),"--verify"],cwd,child_env(),20)
+    run([str(root/"SwiftSlateManager.exe"),"--startup-status"],cwd,child_env(),20)
 
 def smoke(archive,checksum,work):
     need(os.name=="nt","WINDOWS_REQUIRED")
@@ -103,9 +105,30 @@ def smoke(archive,checksum,work):
     boot(root,cwd,"crash")
     boot(root,cwd,"restart")
     need("Raw Input registered" in (data/"debug.log").read_text(encoding="utf-8"),"RAW_INPUT_NOT_READY")
+    # Exercise real Shell Links using an isolated folder, never the runner's Startup.
+    simulated = work / "Test startup"
+    simulated.mkdir()
+    actual = startup_folder()
+    need(not actual.is_dir() or not simulated.samefile(actual), "Unsafe test location")
+    login = LoginShortcut(root, simulated)
+    need(login.status().kind == "off" and not login.token.exists(), "STARTUP_NOT_OPT_IN")
+    login.change("enable", login.status())
+    need(login.status().kind == "registered", "STARTUP_CREATE")
+    fields = ShellLinks().read(login.path)
+    need(Path(fields.target) == root/"SwiftSlate.exe" and not fields.args and
+         Path(fields.working) == root, "STARTUP_TARGET")
+    login.change("disable",login.status())
+    need(not login.path.exists(), "STARTUP_DISABLE")
+    login.change("enable",login.status())
+    marker = sha(login.token)
     target=work/"Drive"/"Moved copy"
     target.parent.mkdir()
     root.rename(target)
+    login = LoginShortcut(target, simulated)
+    need(login.status().kind == "moved", "STARTUP_MOVED")
+    login.change("repair", login.status())
+    need(login.status().kind == "registered" and sha(login.token) == marker, "STARTUP_REPAIR")
+    shortcut_bytes = sha(login.path)
     subst=str(Path(os.environ["SystemRoot"])/"System32/subst.exe")
     drive=next(c+":" for c in "VUTSRQPNMLKJIH" if not Path(c+":/").exists())
     run([subst,drive,str(target.parent)],cwd)
@@ -122,14 +145,17 @@ def smoke(archive,checksum,work):
     state=inventory(target/"Data")
     backup=prepare(target,archive,checksum)
     switch(target,backup)
+    need(sha(login.path) == shortcut_bytes and login.status().kind == "registered","STARTUP_UPDATE")
     need(verify(target)==info and inventory(target/"Data")==state==inventory(backup/"Data"),"UPGRADE_LOSS")
     check(target,cwd,info,"!")
     state=inventory(target/"Data")
     checkpoint=prepare(target)
-    switch(target,checkpoint)
+    switch(target,checkpoint,startup=(login,login.status()))
+    need(not login.path.exists() and sha(checkpoint/"SwiftSlate Portable.lnk.disabled") == shortcut_bytes,
+         "STARTUP_UNINSTALL")
     need(not (target/"SwiftSlate.exe").exists() and inventory(target/"Data")==state and
          verify(checkpoint)==info,"REMOVAL_MISMATCH")
     need(not list(cwd.iterdir()) and before==host_state(),"EXTERNAL_WRITE: review known storage locations")
     print("PASS no-argument startup, storage, lock, crash/restart, relocation, drive, update and removal")
-    return ["direct-exe","data","known-host-paths","instance-lock","raw-input-registration","wm-close",
+    return ["shell-link-create-disable-repair-update-remove-fixture","direct-exe","data","known-host-paths","instance-lock","raw-input-registration","wm-close",
             "crash-restart","drive-relocation","same-schema-update-fixture","uninstall-fixture"]

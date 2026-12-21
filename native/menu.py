@@ -84,13 +84,21 @@ def finish():
     op=read_json(HERE/"operation.json")["operation"]
     require(op in ("update","remove"),"Unknown operation")
     print("Target", root, "\nComplete backup", HERE)
+    startup = None
     if op=="update":
         print("New build",verify(HERE/"Next")["identity"])
     else:
-        print("Only managed program files will be removed. Data and backups stay.")
+        print("Managed program files will be removed. Data and backups stay.")
+        item = LoginShortcut(root, startup_folder())
+        state = show_login(item)
+        if state.kind in ("registered", "moved"):
+            print("This copy's login shortcut will be backed up and removed.")
+            startup = (item, state)
+        elif state.kind != "off":
+            print("Unverified or other-copy shortcut retained. Check shell:startup manually.")
     if input("Type "+op.upper()+" to continue: ").strip()==op.upper():
         time.sleep(0.5)
-        switch(root,HERE)
+        switch(root, HERE, startup=startup)
         print("Finished. Your Data folder was preserved.")
     else:
         print("Cancelled. Original files unchanged.")
@@ -107,6 +115,7 @@ def menu():
         print("5  Back up and remove the original login shortcut")
         print("6  Update from a verified native ZIP")
         print("7  Uninstall this portable copy and keep Data")
+        print("8  Windows startup for this portable copy (status, enable, disable, repair)")
         print("0  Quit")
         choice=input("> ").strip()
         try:
@@ -114,8 +123,11 @@ def menu():
                 return
             if choice=="1":
                 check_profile(HERE/"Data")
-                print("Program files verified. Portable startup is off.")
+                print("Program files verified.")
+                show_login(LoginShortcut(HERE, startup_folder()))
                 shortcut()
+            elif choice=="8":
+                login_menu(HERE)
             elif choice=="2":
                 stop()
             elif choice=="3":
@@ -152,6 +164,9 @@ if __name__=="__main__":
     try:
         if sys.argv[1:]==["--verify"]:
             print(verify(HERE)["identity"])
+        elif sys.argv[1:]==["--startup-status"]:
+            verify(HERE)
+            show_login(LoginShortcut(HERE, startup_folder()))
         elif sys.argv[1:]==["--finish"]:
             finish()
             input("Press Enter to close.")

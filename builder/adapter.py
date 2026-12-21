@@ -95,7 +95,7 @@ def patch(raw, version, policy):
             edits.append((n.lineno, n.end_lineno, 'script_dir = str(_DATA)' if name == "script_dir" else ''))
         func("_startup_shortcut_path", "")
         func("_get_startup_enabled", "def _get_startup_enabled():\n    return False")
-        func("_set_startup_enabled", 'def _set_startup_enabled(enabled):\n    return False, "Portable startup is off. Use SwiftSlateManager.exe."')
+        func("_set_startup_enabled", 'def _set_startup_enabled(enabled):\n    return False, "Manage Windows startup in SwiftSlateManager.exe, option 8."')
         for name in ("_get_local_script_sha256", "_parse_installer_manifest", "_is_remote_newer",
                      "_format_remote_label", "_parse_version_tuple", "_fetch_text_from_sources",
                      "_fetch_latest_commit_summary", "_restart_after_update",
@@ -150,7 +150,9 @@ def patch(raw, version, policy):
         ui = "".join(lines[n.lineno-1:n.end_lineno])
         for ident in ("set-startup", "set-autoupdate"):
             ui = one(ui, 'id="'+ident+'" type="checkbox"', 'id="'+ident+'" type="checkbox" disabled')
-        ui = one(ui, '>Start on Windows login<', '>Startup off in portable mode<')
+        ui = one(ui, '>Start on Windows login<', '>Windows startup<')
+        ui = one(ui, '<label class="switch"><input id="set-startup" type="checkbox" disabled><span class="switch-track"></span></label>',
+                 '<span class="caption">SwiftSlateManager.exe &middot; Option 8</span><input id="set-startup" type="hidden" disabled>')
         ui = one(ui, '>Auto-update in background<', '>Updates via SwiftSlateManager.exe<')
         ui = sub(ui, r'      const resp = await fetch\("/api/commands/export".*?^      .*?"Commands exported\."[^\n]*',
                  '''      const res = await api("/api/portable-export", {});

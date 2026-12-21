@@ -45,7 +45,7 @@
       "sha256": "0348acecd6336ba659f73e2df879534725c68f81c780c7d15590d259520a023d"
     }
   },
-  "patched_sha256": "42f303014a9c1071edfa5f11a9ad8924c26c926a9946713dadc9d4c6de5133e9",
+  "patched_sha256": "6725d216fc26bb2e32facf83f46d6985148c68177be28360f68e8c166fa4e892",
   "pins": {
     "SwiftSlate.pyw": "b6eb454c3a8eb1fdba6860add408c2ddaa0119862867e2c9518583b88b276226",
     "commands.json": "ce38b3c4b48b56ba40b8bd23c58ae873c3b29d78bd8319fa96cebb923a478e9a",
@@ -64,9 +64,9 @@
   },
   "python": "3.13.15",
   "ref": "master",
-  "revision": "b1r1",
+  "revision": "b1r2",
   "selection": "manifest",
-  "status": "Audited and cross-compiled 2026-12-21. Windows runtime and GitHub publication unverified.",
+  "status": "b1r2 source audit. Windows runner, sign-in and production upload pending.",
   "test_hashes": {
     "test_api_utils.py": "6f00353a75d0855d8e714de361615a6482ae0effdc2d56fbb6a6948a24f05783",
     "test_core_logic.py": "a98cb34874bee2311fbea1531818c8182bd5d409dcbc7d971af6f2941d18b4b2"
