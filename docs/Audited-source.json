@@ -1,0 +1,76 @@
+{
+  "commit": "ddf27e9bd76825049126214b5a7470d891b67d57",
+  "imports": [
+    "collections",
+    "ctypes",
+    "datetime",
+    "hashlib",
+    "http",
+    "json",
+    "math",
+    "msvcrt",
+    "os",
+    "re",
+    "secrets",
+    "socket",
+    "struct",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "threading",
+    "time",
+    "urllib",
+    "webbrowser",
+    "zlib"
+  ],
+  "inputs": {
+    "LICENSE": {
+      "blob": "38bbb38b6145eb461f836885f0a6cd604ebdc314",
+      "path": "LICENSE",
+      "sha256": "57825605e686c14857876ede79ea977b0bd6e159721a845c042f944c01690e55"
+    },
+    "SwiftSlate.pyw": {
+      "blob": "30ab881da5ffad085ece7a136321607ecc0589a9",
+      "path": "SwiftSlate.pyw",
+      "sha256": "b6eb454c3a8eb1fdba6860add408c2ddaa0119862867e2c9518583b88b276226"
+    },
+    "commands.json": {
+      "blob": "36ec3a51aeee05fd1e275ceba5c0b0119262fbf0",
+      "path": "commands.json",
+      "sha256": "ce38b3c4b48b56ba40b8bd23c58ae873c3b29d78bd8319fa96cebb923a478e9a"
+    },
+    "install.ps1": {
+      "blob": "2c177ce4e7890caa2b86f5b1a33a1e02b0c262f1",
+      "path": "install.ps1",
+      "sha256": "0348acecd6336ba659f73e2df879534725c68f81c780c7d15590d259520a023d"
+    }
+  },
+  "patched_sha256": "42f303014a9c1071edfa5f11a9ad8924c26c926a9946713dadc9d4c6de5133e9",
+  "pins": {
+    "SwiftSlate.pyw": "b6eb454c3a8eb1fdba6860add408c2ddaa0119862867e2c9518583b88b276226",
+    "commands.json": "ce38b3c4b48b56ba40b8bd23c58ae873c3b29d78bd8319fa96cebb923a478e9a",
+    "python.zip": "d1f04d990aee1253d8569e8e5104e30fa9f5fa830899f14843448872d936a2cf"
+  },
+  "product": "Musheer360/SwiftSlate-Desktop:native:x64",
+  "profile": 1,
+  "publisher": {
+    "commit": "cb64f86ac2d8c67506db5832de07f9ff58cbeaeb",
+    "hashes": {
+      "action.yml": "7b5811b7c2febfa6b15971a803dda2da781af18168440f989dbd7d3c3351ffa6",
+      "scripts/publish.py": "f9e47de53989da40fc196c9b206d83a6d4b1fdab81821b37903c58ecf4ce3c54"
+    },
+    "repo": "vhick/portable-release-publisher",
+    "tag": "v1.1.1"
+  },
+  "python": "3.13.15",
+  "ref": "master",
+  "revision": "b1r1",
+  "selection": "manifest",
+  "status": "Audited and cross-compiled 2026-12-21. Windows runtime and GitHub publication unverified.",
+  "test_hashes": {
+    "test_api_utils.py": "6f00353a75d0855d8e714de361615a6482ae0effdc2d56fbb6a6948a24f05783",
+    "test_core_logic.py": "a98cb34874bee2311fbea1531818c8182bd5d409dcbc7d971af6f2941d18b4b2"
+  },
+  "upstream": "Musheer360/SwiftSlate-Desktop",
+  "version": "2.0.0"
+}

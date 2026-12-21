@@ -1,0 +1,27 @@
+name: Build SwiftSlate Native
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the validated ZIP to this repository's Releases
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: swiftslate-native-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  test:
+    if: ${{ !inputs.publish }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/windows.yml
+    with:
+      publish: false
+  release:
+    if: ${{ inputs.publish }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/windows.yml
+    with:
+      publish: true

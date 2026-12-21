@@ -1,0 +1,19 @@
+SwiftSlate Desktop for Windows x64
+Independent native build based on https://github.com/Musheer360/SwiftSlate-Desktop
+
+Run SwiftSlate.exe directly from a short writable folder. Open its tray icon
+for Settings. To migrate an existing profile, first close the original app
+and use option 4 of SwiftSlateManager.exe before starting this new copy.
+The manager is optional. It does not start SwiftSlate. Use the manager to
+verify files, request a clean exit, back up, remove the verified original
+login shortcut, apply an update from your builder repository or uninstall.
+
+Keep the entire folder together. Data is created next to the EXE.
+API keys in Data and Recovery are plain text. Protect these folders.
+Trust only commands you have reviewed. Shell commands run as your user.
+Settings uses installed Edge, Chrome or Brave with a separate profile.
+Close Settings and exit the tray process before moving or updating.
+Do not overwrite Data. Put backups somewhere private.
+For rollback, use a complete checkpoint with its own matching Data.
+For the repository, upstream revision and build information see Build.json.
+Unsigned binaries. Upstream and embedded runtime notices are in Runtime.

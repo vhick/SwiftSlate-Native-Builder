@@ -1,0 +1,10 @@
+/work/
+/dist/
+__pycache__/
+*.py[cod]
+*.exe
+*.dll
+*.zip
+Data/
+Recovery/
+*.log
